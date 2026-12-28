@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Feliz Cumpleaños! 💌</title>
+  <!-- Fuentes cálidas y elegantes de Google con fallbacks limpios -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===================================================
+       PALETA DE COLORES CÁLIDA Y ELEGANTE
+       =================================================== */
+    :root {
+      --bg-1: #fff8f5;
+      --bg-2: #fdebe6;
+      --bg-3: #f8dce0;
+      --env-body: #f2c4bd;
+      --env-flap: #e5a39b;
+      --env-left: #f5d1cb;
+      --env-right: #edbdb5;
+      --env-bottom: #f7dbd6;
+      --accent: #c46872;
+      --accent-dark: #94424c;
+      --gold: #cfa648;
+      --text-main: #473335;
+      --text-muted: #7a5c60;
+      --paper: #fffdf9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(145deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-serif-body {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .font-handwriting {
+      font-family: 'Dancing Script', cursive, serif;
+    }
+
+    /* Lienzo para el confeti de corazones y estrellitas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Destellos sutiles flotando de fondo */
+    .floating-sparkle {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      animation: floatUp 13s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg) scale(0.8); opacity: 0; }
+      15% { opacity: 0.42; }
+      85% { opacity: 0.42; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* ===================================================
+       ESCENA 1: SOBRE INTERACTIVO
+       =================================================== */
+    .envelope-stage {
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .envelope-stage.fade-out {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    .envelope-subtitle {
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      color: var(--accent-dark);
+      margin-bottom: 2rem;
+      text-align: center;
+      transition: opacity 0.6s ease;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(90vw, 390px);
+      height: min(60vw, 260px);
+      cursor: pointer;
+      filter: drop-shadow(0 24px 36px rgba(110, 55, 60, 0.17));
+      transition: transform 0.4s ease;
+    }
+
+    .envelope-wrapper:not(.is-opening):hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background-color: var(--env-body);
+      border-radius: 14px;
+      z-index: 1;
+    }
+
+    /* Hoja de papel que se desliza hacia arriba */
+    .envelope-paper {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 84%;
+      background: var(--paper);
+      border-radius: 10px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(207, 166, 72, 0.35);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mini-letter-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-letter-title {
+      font-size: clamp(1.1rem, 4vw, 1.35rem);
+      color: var(--accent-dark);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .mini-letter-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .envelope-front-left {
+      position: absolute;
+      inset: 0;
+      background-color: var(--env-left);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 14px;
+      z-index: 3;
+    }
+
+    .envelope-front-right {
+      position: absolute;
+      inset: 0;
+      background-color: var(--env-right);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 14px;
+      z-index: 3;
+    }
+
+    .envelope-front-bottom {
+      position: absolute;
+      inset: 0;
+      background-color: var(--env-bottom);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 14px;
+      z-index: 4;
+    }
+
+    /* Solapa superior (~1.1 segundos al girar) */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background-color: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    /* Sello de cera dorado con corazón */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5dc88, var(--gold) 65%, #9e791c);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      transition: transform 0.5s ease, opacity 0.45s ease;
+    }
+
+    .wax-seal svg {
+      width: 28px;
+      height: 28px;
+      fill: #ffffff;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Paso 1: Sello desaparece y solapa gira */
+    .envelope-wrapper.flap-open .wax-seal {
+      transform: translate(-50%, -50%) scale(0.45);
+      opacity: 0;
+    }
+
+    .envelope-wrapper.flap-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Paso 2: La carta sube suavemente */
+    .envelope-wrapper.paper-rise .envelope-paper {
+      transform: translateY(-78%);
+    }
+
+    /* Indicación y botón */
+    .open-hint {
+      margin-top: 2.5rem;
+      text-align: center;
+      transition: opacity 0.55s ease;
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    .open-hint.hidden-hint {
+      opacity: 0;
+      animation: none;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.9rem 1.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(148, 66, 76, 0.24);
+      transition: transform 0.2s ease, background-color 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* ===================================================
+       ESCENA 2: CARTA DESPLEGADA (SOLO TEXTO ELEGANTE)
+       =================================================== */
+    .letter-view {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4.5rem;
+      position: relative;
+      z-index: 10;
+      display: none;
+      opacity: 0;
+      transform: translateY(42px);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-view.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .paper-card {
+      background: var(--paper);
+      border-radius: 26px;
+      padding: clamp(2rem, 6vw, 3.6rem) clamp(1.5rem, 5vw, 3.2rem);
+      box-shadow: 0 22px 55px rgba(95, 48, 52, 0.11);
+      border: 1px solid rgba(207, 166, 72, 0.3);
+      position: relative;
+    }
+
+    .paper-card::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border: 1px dashed rgba(207, 166, 72, 0.36);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .card-date {
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 0.7rem;
+    }
+
+    .card-title {
+      font-size: clamp(2rem, 6.5vw, 3rem);
+      line-height: 1.2;
+      color: var(--accent-dark);
+      margin-bottom: 1.1rem;
+    }
+
+    .divider {
+      width: 72px;
+      height: 2px;
+      background-color: var(--gold);
+      opacity: 0.65;
+      border-radius: 999px;
+      margin: 0 auto;
+    }
+
+    .letter-body {
+      font-size: clamp(1.04rem, 3.4vw, 1.16rem);
+      line-height: 1.88;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .letter-body p {
+      text-align: left;
+    }
+
+    .card-signature {
+      margin-top: 2.4rem;
+      text-align: right;
+      font-size: clamp(1.9rem, 6vw, 2.5rem);
+      color: var(--accent);
+      line-height: 1.25;
+    }
+
+    /* ===================================================
+       PASTEL Y VELA CON LLAMA MULTICAPA REALISTA
+       =================================================== */
+    .cake-section {
+      margin-top: 3rem;
+      padding-top: 2.2rem;
+      border-top: 1px solid rgba(71, 51, 53, 0.08);
+      text-align: center;
+    }
+
+    .cake-title {
+      font-size: clamp(1.5rem, 4.8vw, 1.95rem);
+      color: var(--accent-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .cake-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .candle-stage {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      padding-top: 8px;
+    }
+
+    .smoke-origin {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .flame-group {
+      transform-origin: 85px 38px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .flame-glow {
+      animation: glowPulse 2.1s ease-in-out infinite alternate;
+      transform-origin: 85px 25px;
+    }
+
+    .flame-outer {
+      animation: flameFlickerOuter 0.9s ease-in-out infinite alternate;
+      transform-origin: 85px 38px;
+    }
+
+    .flame-inner {
+      animation: flameFlickerInner 0.65s ease-in-out infinite alternate;
+      transform-origin: 85px 37px;
+    }
+
+    .flame-core {
+      animation: flameCorePulse 0.78s ease-in-out infinite alternate;
+      transform-origin: 85px 35px;
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 0.72; transform: scale(1.1); }
+      100% { opacity: 0.52; transform: scale(1); }
+    }
+
+    @keyframes flameFlickerOuter {
+      0%   { transform: skewX(-2deg) scaleY(1) scaleX(0.98); }
+      35%  { transform: skewX(3deg) scaleY(1.06) scaleX(0.95); }
+      70%  { transform: skewX(-3deg) scaleY(0.95) scaleX(1.03); }
+      100% { transform: skewX(2deg) scaleY(1.04) scaleX(0.97); }
+    }
+
+    @keyframes flameFlickerInner {
+      0%   { transform: skewX(2deg) scaleY(0.97); }
+      50%  { transform: skewX(-2.5deg) scaleY(1.05); }
+      100% { transform: skewX(1.5deg) scaleY(1); }
+    }
+
+    @keyframes flameCorePulse {
+      0%   { opacity: 0.92; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    .flame-group.extinguished {
+      opacity: 0 !important;
+      transform: scale(0.15) translateY(8px) !important;
+      pointer-events: none;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(145, 140, 145, 0.58) 0%, rgba(190, 186, 190, 0.16) 70%, transparent 100%);
+      filter: blur(2px);
+      pointer-events: none;
+      animation: smokeDrift 2.3s ease-out forwards;
+    }
+
+    @keyframes smokeDrift {
+      0%   { transform: translate(0, 0) scale(0.5); opacity: 0.8; }
+      40%  { transform: translate(var(--drift-x1), -28px) scale(1.3); opacity: 0.55; }
+      100% { transform: translate(var(--drift-x2), -76px) scale(2.7); opacity: 0; }
+    }
+
+    .wish-box {
+      display: none;
+      margin: 1.2rem auto 0;
+      padding: 1.1rem 1.4rem;
+      max-width: 440px;
+      border-radius: 18px;
+      background-color: #fff8eb;
+      border: 1px solid rgba(207, 166, 72, 0.45);
+    }
+
+    .wish-box.show {
+      display: block;
+      animation: fadeUpSoft 0.6s ease forwards;
+    }
+
+    @keyframes fadeUpSoft {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wish-title {
+      font-size: 1.2rem;
+      color: var(--accent-dark);
+      margin-bottom: 0.3rem;
+    }
+
+    .wish-text {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .relight-btn {
+      display: none;
+      margin-top: 0.9rem;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-decoration: underline;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+
+    .relight-btn.show {
+      display: inline-block;
+    }
+
+    .close-letter-wrap {
+      margin-top: 2.5rem;
+      text-align: center;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(71, 51, 53, 0.14);
+      background-color: rgba(255, 255, 255, 0.8);
+      color: var(--text-muted);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ffffff;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    @media (max-width: 480px) {
+      .letter-body p {
+        text-align: left;
+      }
+      .card-signature {
+        text-align: center;
+      }
+    }
+  </style>
+<style>
+#deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#deco svg{position:absolute;display:block}
+.bunting{top:0;left:0;width:100%;height:62px}
+.bunting .f{transform-box:fill-box;transform-origin:50% 0;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.balloon{width:clamp(48px,9vw,96px);animation:bob 5s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-28px) rotate(5deg)}}
+.fly{width:40px;animation:fly 24s linear infinite}
+.fly .w{transform-origin:20px 17px;animation:flap .35s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.35)}}
+@keyframes fly{0%{left:-50px;transform:translateY(0) rotate(80deg)}25%{transform:translateY(-70px) rotate(65deg)}50%{transform:translateY(20px) rotate(100deg)}75%{transform:translateY(-50px) rotate(70deg)}100%{left:105%;transform:translateY(0) rotate(85deg)}}
+.envelope-stage{padding-top:80px}
+.paper-card{margin-top:40px}
+.flor{position:absolute;width:clamp(70px,17vw,120px);pointer-events:none;animation:breathe 5s ease-in-out infinite alternate}
+.flor.a{top:-30px;left:-14px}.flor.b{top:-30px;right:-14px;scale:-1 1}
+.flor.c{bottom:-24px;left:-14px;scale:1 -1}.flor.d{bottom:-24px;right:-14px;scale:-1 -1}
+@keyframes breathe{from{rotate:-4deg}to{rotate:5deg}}
+.card-title{background:linear-gradient(100deg,#94424c 35%,#d9a441 50%,#94424c 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+.divider{position:relative;margin-bottom:8px}
+.divider::after{content:"♥";position:absolute;left:50%;top:-11px;translate:-50% 0;color:#c46872;background:#fffdf9;padding:0 8px;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{15%,45%{scale:1.3}30%{scale:1}}
+.letter-body p{opacity:0;translate:0 18px;transition:opacity .9s,translate .9s}
+.letter-body p.ver{opacity:1;translate:0 0}
+.wax-seal{animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 9px rgba(207,166,72,.22),0 6px 16px rgba(0,0,0,.22)}}
+@media(max-width:700px){#deco .balloon{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#deco *,.flor,.card-title,.divider::after,.wax-seal{animation:none!important}.fly{display:none}.letter-body p{opacity:1;translate:none;transition:none}}
+</style>
+</head>
+<body>
+
+  <!-- Confeti sutil de corazones y estrellas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Destellos flotantes de fondo -->
+  <div id="sparkles-container"></div>
+
+  <!-- ===================================================
+       PANTALLA 1: SOBRE INTERACTIVO
+       =================================================== -->
+  <main id="envelope-stage" class="envelope-stage">
+    <p id="envelope-subtitle" class="font-handwriting envelope-subtitle">
+      Para que despues no diga que me olvido de usted
+    </p>
+
+    <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Toca el sobre para abrir">
+      <div class="envelope-back"></div>
+
+      <!-- Carta que asoma y sube lentamente -->
+      <div class="envelope-paper">
+        <div class="mini-letter-icon">💌</div>
+        <p id="mini-letter-title" class="font-serif-title mini-letter-title">
+          ¡Feliz Cumpleaños!
+        </p>
+        <p class="mini-letter-sub">Abriendo con mucho cariño...</p>
+      </div>
+
+      <!-- Solapas del sobre -->
+      <div class="envelope-front-left"></div>
+      <div class="envelope-front-right"></div>
+      <div class="envelope-front-bottom"></div>
+      <div class="envelope-flap"></div>
+
+      <!-- Sello de cera dorado con corazón -->
+      <div class="wax-seal">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div id="open-hint" class="open-hint">
+      <button id="open-hint-btn" class="btn-primary" type="button">
+        Toca el sobre para abrir
+      </button>
+    </div>
+  </main>
+
+  <!-- ===================================================
+       PANTALLA 2: CARTA DESPLEGADA (SOLO TEXTO)
+       =================================================== -->
+  <section id="letter-view" class="letter-view">
+    <article class="paper-card">
+      <header class="card-header">
+        <p id="card-date" class="card-date"></p>
+        <h1 id="card-title" class="font-serif-title card-title"></h1>
+        <div class="divider"></div>
+      </header>
+
+      <!-- Aquí se insertan automáticamente los párrafos de CONFIG.parrafos -->
+      <div id="letter-body" class="font-serif-body letter-body"></div>
+
+      <!-- Firma -->
+      <p id="card-signature" class="font-handwriting card-signature"></p>
+
+      <!-- Pastel interactivo con vela realista -->
+      <div class="cake-section">
+        <h2 class="font-serif-title cake-title">¡Pide un deseo!</h2>
+        <p id="candle-instruction" class="cake-subtitle">
+          Toca la llamita o el pastel para apagarla ✨
+        </p>
+
+        <div id="cake-stage" class="candle-stage" role="button" tabindex="0" aria-label="Apagar la vela del pastel">
+          <div id="smoke-origin" class="smoke-origin"></div>
+
+          <svg width="170" height="175" viewBox="0 0 170 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="flameGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffd166" stop-opacity="0.92"/>
+                <stop offset="45%" stop-color="#ff9f1c" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#ff9f1c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="flameOuterGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#e85d04"/>
+                <stop offset="55%" stop-color="#ff9f1c"/>
+                <stop offset="100%" stop-color="#ffd166"/>
+              </linearGradient>
+              <linearGradient id="flameInnerGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#ffba08"/>
+                <stop offset="65%" stop-color="#ffe66d"/>
+                <stop offset="100%" stop-color="#fff8d6"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Plato -->
+            <ellipse cx="85" cy="158" rx="72" ry="11" fill="#e6dfd9"/>
+            <!-- Primer piso -->
+            <rect x="30" y="105" width="110" height="50" rx="12" fill="#f5d2cc"/>
+            <path d="M30 117C30 110.373 35.3726 105 42 105H128C134.627 105 140 110.373 140 117V122C133 129 125 129 118 122C111 129 103 129 96 122C89 129 81 129 74 122C67 129 59 129 52 122C45 129 37 129 30 122V117Z" fill="#fffaf3"/>
+            <!-- Chispas -->
+            <circle cx="52" cy="113" r="2.5" fill="#e5989b"/>
+            <circle cx="74" cy="112" r="2.5" fill="#cfa648"/>
+            <circle cx="96" cy="114" r="2.5" fill="#b5838d"/>
+            <circle cx="118" cy="112" r="2.5" fill="#f4a261"/>
+            <!-- Segundo piso -->
+            <rect x="48" y="72" width="74" height="35" rx="10" fill="#fce8e4"/>
+            <path d="M48 82C48 76.4772 52.4772 72 58 72H112C117.523 72 122 76.4772 122 82V86C116 91 110 91 104 86C98 91 92 91 86 86C80 91 74 91 68 86C62 91 55 91 48 86V82Z" fill="#ffffff"/>
+            <!-- Vela -->
+            <rect x="80" y="44" width="10" height="28" rx="3" fill="#fff3b0" stroke="#e0c068" stroke-width="1"/>
+            <line x1="80" y1="52" x2="90" y2="56" stroke="#f28482" stroke-width="2"/>
+            <line x1="80" y1="60" x2="90" y2="64" stroke="#f28482" stroke-width="2"/>
+            <!-- Mecha -->
+            <line x1="85" y1="37" x2="85" y2="44" stroke="#473335" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Llama realista multicapa -->
+            <g id="candle-flame" class="flame-group">
+              <circle class="flame-glow" cx="85" cy="24" r="24" fill="url(#flameGlowGrad)"/>
+              <path class="flame-outer" d="M85 8C85 8 96 20 96 29C96 35 91 39 85 39C79 39 74 35 74 29C74 20 85 8 85 8Z" fill="url(#flameOuterGrad)"/>
+              <path class="flame-inner" d="M85 15C85 15 91.5 23.5 91.5 29.5C91.5 33.8 88.6 37 85 37C81.4 37 78.5 33.8 78.5 29.5C78.5 23.5 85 15 85 15Z" fill="url(#flameInnerGrad)"/>
+              <ellipse class="flame-core" cx="85" cy="32.5" rx="3.2" ry="4.5" fill="#ffffff"/>
+              <ellipse cx="85" cy="36.2" rx="2.6" ry="1.6" fill="#4cc9f0" opacity="0.48"/>
+            </g>
+          </svg>
+        </div>
+
+        <div id="wish-box" class="wish-box">
+          <p id="wish-title" class="font-serif-title wish-title"></p>
+          <p id="wish-text" class="wish-text"></p>
+        </div>
+
+        <div>
+          <button id="relight-btn" class="relight-btn" type="button">
+            Volver a encender la velita
+          </button>
+        </div>
+      </div>
+
+      <div class="close-letter-wrap">
+        <button id="close-letter-btn" class="btn-secondary" type="button">
+          <span>✉️</span>
+          <span>Volver a guardar en el sobre</span>
+        </button>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    /* =====================================================================
+       ✨ CONFIGURACIÓN PRINCIPAL — EDITA TODO AQUÍ EN VS CODE ✨
+       ---------------------------------------------------------------------
+       Solo cambia los textos dentro de las comillas " ".
+       Si dejas {nombre} dentro de "saludo", se reemplaza automáticamente
+       por el valor que pongas en "nombre".
+       ===================================================================== */
+    const CONFIG = {
+      // Nombre de tu mejor amiga
+      nombre: "Laura",
+
+      // Fecha especial que aparece arriba del título
+      fecha: "28 de diciembre de 2026",
+
+      // Saludo principal de la carta
+      saludo: "¡Feliz Envejecimiento, {nombre}!",
+
+      // Párrafos de tu carta (puedes agregar, quitar o editar los que quieras)
+      parrafos: [
+        "Hola Laura, esto no debería ser tu carta de cumpleaños si no mi carta de agradecimiento JAHJAJAAJ",
+        "Bueno, sabes que yo siempre soy muy reservado con este tipo de cosas pero te quería decir que no sabes lo agradecido que me siento de tenerte como amiga, eres una persona increíble, inteligente y sobre todo siempre te preocupas los demás. Yo sé que a veces las cosas se ponen un poco complicadas pero tú buscas la forma de salir adelante y eso es lo que te define como persona.",
+        "Como te dije al principio más que desearte un feliz cumpleaños te quería recordar todas esas cosas buenas que haces por mi y a veces no te das cuenta o no te lo digo muy seguido; a pesar de lo lejos que estemos siempre me estas acompañando cuando hablamos, haces que no me sienta solo cuando más lo necesito y me das ánimo en los momentos que no estoy bien. Esto es lo que te define como mi mejor amiga.",
+        "Para este año que viene también me gustaría desearte éxitos en todos los proyectos que tengas en mente, que por fin consigas un trabajo (y dejes de estar sin hacer nada todo el día), que cumplas tus metas en el gimnasio (pero no te mates tanto con tu peso y alimentación) y sobre todo que puedas seguir creciendo como persona. Eres muy especial para mí y espero que nunca olvides que siempre puedes contar conmigo en todo momento (mucho más en los peores). Ya no sé qué más escribir entonces espero que disfrutes muchísimo hoy y que te sigas poniendo mucho más viejita."
+      ],
+
+      // Despedida y tu firma al final
+      firma: "Con muchisimo cariño, yo♥",
+
+      // Texto del botón debajo del sobre
+      textoBoton: "Toca el sobre para abrir",
+
+      // Título y mensaje que aparecen después de apagar la vela
+      tituloDeseo: "Deseo pedido",
+      mensajeDeseo: "Yo se que todos tus sueños si se van a hacer realidad, te lo prometo🗣️"
+    };
+
+    /* =====================================================================
+       A partir de aquí no necesitas tocar nada (lógica y animaciones)
+       ===================================================================== */
+
+    function inicializarContenido() {
+      const tituloFinal = (CONFIG.saludo || "¡Feliz Cumpleaños, {nombre}!")
+        .replace(/\{nombre\}/gi, CONFIG.nombre || "Amiga");
+
+      document.title = tituloFinal + " 💌";
+      document.getElementById("mini-letter-title").textContent = tituloFinal;
+      document.getElementById("card-title").textContent = tituloFinal;
+      document.getElementById("card-date").textContent = CONFIG.fecha || "";
+      document.getElementById("card-signature").textContent = CONFIG.firma || "";
+      document.getElementById("open-hint-btn").textContent = CONFIG.textoBoton || "Toca el sobre para abrir";
+      document.getElementById("wish-title").textContent = CONFIG.tituloDeseo || "¡Deseo pedido!";
+      document.getElementById("wish-text").textContent = CONFIG.mensajeDeseo || "";
+
+      const body = document.getElementById("letter-body");
+      body.innerHTML = "";
+      (CONFIG.parrafos || []).forEach((texto) => {
+        const p = document.createElement("p");
+        p.textContent = texto;
+        body.appendChild(p);
+      });
+    }
+
+    /* ===================================================
+       SECUENCIA PAUSADA Y CINEMATOGRÁFICA DEL SOBRE
+       =================================================== */
+    const envelopeEl = document.getElementById("envelope");
+    const envelopeStage = document.getElementById("envelope-stage");
+    const envelopeSubtitle = document.getElementById("envelope-subtitle");
+    const letterView = document.getElementById("letter-view");
+    const openHint = document.getElementById("open-hint");
+    let openingInProgress = false;
+
+    function abrirSobre() {
+      if (openingInProgress) return;
+      openingInProgress = true;
+      envelopeEl.classList.add("is-opening");
+
+      // 1. Desvanece suavemente la indicación y gira la solapa (~1.1s)
+      openHint.classList.add("hidden-hint");
+      envelopeSubtitle.style.opacity = "0";
+      envelopeEl.classList.add("flap-open");
+
+      // 2. Breve pausa y la carta se desliza lentamente hacia arriba + confeti
+      setTimeout(() => {
+        envelopeEl.classList.add("paper-rise");
+        lanzarConfeti(90);
+      }, 1350);
+
+      // 3. Se despliega la vista de lectura cómoda
+      setTimeout(() => {
+        envelopeStage.classList.add("fade-out");
+        letterView.classList.add("visible");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        openingInProgress = false;
+      }, 2950);
+    }
+
+    function cerrarSobre() {
+      letterView.classList.remove("visible");
+      setTimeout(() => {
+        envelopeEl.classList.remove("paper-rise", "flap-open", "is-opening");
+        envelopeSubtitle.style.opacity = "1";
+        openHint.classList.remove("hidden-hint");
+        envelopeStage.classList.remove("fade-out");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 450);
+    }
+
+    envelopeEl.addEventListener("click", abrirSobre);
+    envelopeEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        abrirSobre();
+      }
+    });
+    document.getElementById("open-hint-btn").addEventListener("click", abrirSobre);
+    document.getElementById("close-letter-btn").addEventListener("click", cerrarSobre);
+
+    /* ===================================================
+       VELA INTERACTIVA: HUMO SUAVE + CONFETI + DESEO
+       =================================================== */
+    const cakeStage = document.getElementById("cake-stage");
+    const candleFlame = document.getElementById("candle-flame");
+    const wishBox = document.getElementById("wish-box");
+    const relightBtn = document.getElementById("relight-btn");
+    const candleInstruction = document.getElementById("candle-instruction");
+    const smokeOrigin = document.getElementById("smoke-origin");
+
+    function apagarVela() {
+      if (candleFlame.classList.contains("extinguished")) return;
+      candleFlame.classList.add("extinguished");
+      wishBox.classList.add("show");
+      relightBtn.classList.add("show");
+      candleInstruction.textContent = "A parte de este deseo, mira tu Nequi👀";
+
+      // Crear volutas de humo gris suave
+      for (let i = 0; i < 6; i++) {
+        const puff = document.createElement("div");
+        puff.className = "smoke-puff";
+        const drift1 = (Math.random() - 0.5) * 28;
+        const drift2 = drift1 + (Math.random() - 0.5) * 32;
+        puff.style.setProperty("--drift-x1", `${drift1}px`);
+        puff.style.setProperty("--drift-x2", `${drift2}px`);
+        puff.style.animationDelay = `${i * 0.14}s`;
+        smokeOrigin.appendChild(puff);
+        setTimeout(() => puff.remove(), 2700);
+      }
+
+      lanzarConfeti(105);
+    }
+
+    function encenderVela() {
+      candleFlame.classList.remove("extinguished");
+      wishBox.classList.remove("show");
+      relightBtn.classList.remove("show");
+      candleInstruction.textContent = "Toca la llamita o el pastel para apagarla ✨";
+    }
+
+    cakeStage.addEventListener("click", apagarVela);
+    cakeStage.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        apagarVela();
+      }
+    });
+    relightBtn.addEventListener("click", encenderVela);
+
+    /* ===================================================
+       CONFETI SUTIL DE CORAZONES Y ESTRELLITAS
+       =================================================== */
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let particulas = [];
+    let animId = null;
+
+    function ajustarCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", ajustarCanvas);
+    ajustarCanvas();
+
+    function lanzarConfeti(cantidad = 85) {
+      const colores = ["#f28482", "#f5cac3", "#f6bd60", "#cfa648", "#e5989b", "#d8c2dd", "#ffffff"];
+      for (let i = 0; i < cantidad; i++) {
+        particulas.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 120,
+          size: 7 + Math.random() * 7,
+          color: colores[Math.floor(Math.random() * colores.length)],
+          speedY: 1.7 + Math.random() * 2.6,
+          speedX: (Math.random() - 0.5) * 2.2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.08,
+          tipo: Math.random() > 0.5 ? "heart" : "star"
+        });
+      }
+      if (!animId) animarConfeti();
+    }
+
+    function dibujarCorazon(x, y, s, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const t = s * 0.3;
+      ctx.moveTo(0, t);
+      ctx.bezierCurveTo(0, 0, -s / 2, 0, -s / 2, t);
+      ctx.bezierCurveTo(-s / 2, (s + t) / 2, 0, (s + t) / 1.4, 0, s);
+      ctx.bezierCurveTo(0, (s + t) / 1.4, s / 2, (s + t) / 2, s / 2, t);
+      ctx.bezierCurveTo(s / 2, 0, 0, 0, 0, t);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function dibujarEstrella(x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.lineTo(0, -r);
+        ctx.lineTo(r * 0.3, -r * 0.3);
+        ctx.rotate(Math.PI / 2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animarConfeti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particulas.forEach((p, idx) => {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.y * 0.018) * 0.6;
+        p.rot += p.rotSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (p.tipo === "heart") {
+          dibujarCorazon(0, 0, p.size * 1.15, p.color);
+        } else {
+          dibujarEstrella(0, 0, p.size * 0.75, p.color);
+        }
+        ctx.restore();
+
+        if (p.y > canvas.height + 30) particulas.splice(idx, 1);
+      });
+
+      if (particulas.length > 0) {
+        animId = requestAnimationFrame(animarConfeti);
+      } else {
+        animId = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* ===================================================
+       DESTELLOS DEL FONDO
+       =================================================== */
+    function crearDestellos() {
+      const cont = document.getElementById("sparkles-container");
+      const simbolos = ["✨", "♡", "✦", "🌸"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-sparkle";
+        el.textContent = simbolos[i % simbolos.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${12 + Math.random() * 14}px`;
+        el.style.animationDuration = `${10 + Math.random() * 10}s`;
+        el.style.animationDelay = `${Math.random() * 10}s`;
+        cont.appendChild(el);
+      }
+    }
+
+    // Iniciar la página
+    inicializarContenido();
+    crearDestellos();
+  </script>
+<script>
+(()=>{
+const d=document.createElement('div');d.id='deco';d.setAttribute('aria-hidden','true');
+const col=['#f28482','#f6bd60','#b8a1d9','#8ec9bb','#e5989b'];
+let flags='';for(let i=0;i<24;i++){const x=i*50+8,y=8+Math.sin((i%6+.5)/6*Math.PI)*14;
+flags+=`<path class="f" style="animation-delay:${-i*.3}s" d="M${x} ${y}h34l-17 30z" fill="${col[i%5]}"/>`}
+d.innerHTML=`<svg class="bunting" viewBox="0 0 1200 62" preserveAspectRatio="xMidYMin slice"><path d="M0 8${' q150 28 300 0'.repeat(4)}" fill="none" stroke="#94424c" stroke-width="2"/>${flags}</svg>`;
+[['3%','14%',0],['8%','58%',2],['','22%',1,'3%'],['','64%',3,'8%']].forEach(([l,t,c,r],i)=>{
+d.innerHTML+=`<svg class="balloon" viewBox="0 0 60 130" style="top:${t};${l?'left:'+l:'right:'+r};animation-delay:${-i*1.3}s"><path d="M30 72q-12 16 0 30t-2 28" fill="none" stroke="#a9878b"/><ellipse cx="30" cy="36" rx="26" ry="33" fill="${col[c]}"/><path d="M30 68l-5 8h10z" fill="${col[c]}"/><ellipse cx="20" cy="23" rx="5" ry="10" fill="#fff" opacity=".5" transform="rotate(30 20 23)"/></svg>`});
+[['38%',0,2],['78%',-11,0]].forEach(([t,w,c])=>{
+d.innerHTML+=`<svg class="fly" viewBox="0 0 40 34" style="top:${t};animation-delay:${w}s"><g class="w" fill="${col[c]}"><ellipse cx="11" cy="11" rx="10" ry="9"/><ellipse cx="29" cy="11" rx="10" ry="9"/><ellipse cx="13" cy="24" rx="7" ry="6"/><ellipse cx="27" cy="24" rx="7" ry="6"/></g><path d="M20 8v21M20 9l-5-7M20 9l5-7" stroke="#473335" stroke-width="2" fill="none"/></svg>`});
+document.body.appendChild(d);
+
+const flor=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cy="${-r*.8}" rx="${r*.6}" ry="${r*.85}" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="${r*.45}" fill="#f6bd60"/></g>`;
+const ramo=`<path d="M8 110Q10 30 110 10M24 56q28 4 34 26M52 28q4 22 30 28" fill="none" stroke="#8fae8b" stroke-width="3"/><g fill="#a9c6a1"><ellipse cx="50" cy="76" rx="12" ry="6" transform="rotate(40 50 76)"/><ellipse cx="80" cy="52" rx="12" ry="6" transform="rotate(30 80 52)"/><ellipse cx="14" cy="92" rx="6" ry="12"/></g>${flor(34,38,19,'#f2a7ad')}${flor(82,19,11,'#c9b6e4')}${flor(17,71,10,'#f5cac3')}`;
+const card=document.querySelector('.paper-card');
+for(const k of 'abcd')card.insertAdjacentHTML('beforeend',`<svg class="flor ${k}" viewBox="0 0 120 120" aria-hidden="true">${ramo}</svg>`);
+
+const fresa=x=>`<g transform="translate(${x} 68)"><path d="M0 8C-12 1-9-8 0-5C9-8 12 1 0 8Z" fill="#e5535f"/><path d="M-5-6L0-3L5-6L0-10Z" fill="#6fa36b"/></g>`;
+document.getElementById('candle-flame').insertAdjacentHTML('beforebegin',fresa(60)+fresa(110)+flor(36,149,6,'#c9b6e4')+flor(134,149,6,'#f2a7ad'));
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ver');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.letter-body p').forEach(p=>io.observe(p));
+})();
+</script>
+</body>
+</html>
